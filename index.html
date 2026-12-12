@@ -1,10 +1,75 @@
 <!DOCTYPE html>
-<html>
-<head><title>What to Eat Today?</title></head>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>What to Eat Today?</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #fff7f0;
+    text-align: center;
+    padding: 20px;
+  }
+  h1 {
+    color: #ff6b00;
+  }
+  input {
+    padding: 10px;
+    width: 280px;
+    border-radius: 20px;
+    border: 1px solid #ffb380;
+  }
+  .ingredients {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .ingredient {
+    background: white;
+    border: 2px solid #ffb380;
+    padding: 10px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+  .ingredient.active {
+    background: #ff6b00;
+    color: white;
+    border-color: #ff6b00;
+  }
+</style>
+</head>
 <body>
+
 <h1>What to Eat Today?</h1>
-<p>Easy ideas with what you have!</p>
-<h3>What do you have in the fridge?</h3>
-<input placeholder="Search... e.g. tomato">
+<p>Easy ideas with what you have</p>
+<h3>Search for recipes by ingredient</h3>
+<input id="search" placeholder="Search... e.g. tomato">
+
+<h2>Choose ingredients:</h2>
+<div class="ingredients" id="list"></div>
+
+<script>
+  const items = ["Tomato","Potato","Onion","Carrot","Chicken","Egg","Cheese","Pasta","Rice","Bread","Cucumber","Milk","Butter","Garlic","Cabbage","Apple"];
+
+  const list = document.getElementById("list");
+  const search = document.getElementById("search");
+
+  function show(filter = "") {
+    list.innerHTML = "";
+    items.filter(i => i.toLowerCase().includes(filter.toLowerCase())).forEach(name => {
+      const div = document.createElement("div");
+      div.className = "ingredient";
+      div.textContent = name;
+      div.onclick = () => div.classList.toggle("active");
+      list.appendChild(div);
+    });
+  }
+
+  search.oninput = () => show(search.value);
+  show();
+</script>
+
 </body>
 </html>
