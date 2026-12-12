@@ -4,31 +4,40 @@
 <meta charset="UTF-8">
 <title>What to Eat Today?</title>
 <style>
-  body { font-family: Arial, sans-serif; background: #fff7f0; text-align: center; padding: 20px; }
-  h1 { color: #ff6b00; }
-  input { padding: 10px; width: 280px; border-radius: 20px; border: 1px solid #ffb380; }
-  .ingredients { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 15px; }
-  .ingredient { background: white; border: 2px solid #ffb380; padding: 10px 15px; border-radius: 20px; cursor: pointer; }
+  body { font-family: Arial, sans-serif; margin: 0; background: #fff7f0; padding-bottom: 80px; }
+  .header { background: #ff6b00; color: white; padding: 20px; border-radius: 0 0 20px 20px; text-align: center; }
+  .header h1 { margin: 0; }
+  .container { padding: 15px; }
+  .search { width: 100%; padding: 12px; border-radius: 20px; border: 1px solid #ffb380; box-sizing: border-box; }
+  .ingredients { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ingredient { background: white; border: 1.5px solid #ffb380; padding: 8px 14px; border-radius: 20px; cursor: pointer; }
   .ingredient.active { background: #ff6b00; color: white; }
-  .big-btn { background: #ff6b00; color: white; border: none; padding: 15px 30px; border-radius: 25px; font-size: 18px; cursor: pointer; margin-top: 20px; }
-  .recipes { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px; }
-  .card { background: white; width: 210px; border-radius: 15px; padding-bottom: 10px; border: 1px solid #ffd9c0; }
-  .emoji { font-size: 60px; margin-top: 10px; }
-  .time { color: #888; font-size: 14px; }
-  .fav { background: none; border: none; font-size: 24px; cursor: pointer; }
-  .fav.active { color: red; }
-  h2 { color: #ff6b00; width: 100%; }
+  .big-btn { background: #ff6b00; color: white; border: none; padding: 14px; width: 100%; border-radius: 25px; font-size: 18px; margin-top: 15px; cursor: pointer; }
+  .card { background: white; display: flex; gap: 12px; padding: 12px; border-radius: 15px; margin-top: 12px; align-items: center; }
+  .card img { width: 90px; height: 90px; object-fit: cover; border-radius: 12px; }
+  .card h3 { margin: 0; }
+  .card p { margin: 4px 0; color: #888; font-size: 13px; }
+  .fav { font-size: 22px; background: none; border: none; cursor: pointer; margin-left: auto; }
+  h2 { color: #ff6b00; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 12px; border-top: 1px solid #eee; }
 </style>
 </head>
 <body>
 
-<h1>What to Eat Today?</h1>
-<p>Easy ideas with what you have</p>
-<input id="search" placeholder="Search... e.g. tomato">
-<h2>Choose ingredients:</h2>
-<div class="ingredients" id="list"></div>
-<button class="big-btn" onclick="showRecipes()">Find Recipes 🍳</button>
-<div class="recipes" id="recipes"></div>
+<div class="header">
+  <h1>What to Eat Today?</h1>
+  <p>Find recipes with what you have</p>
+</div>
+
+<div class="container">
+  <input class="search" id="search" placeholder="Search for recipes...">
+  <h2>What do you have in the fridge?</h2>
+  <div class="ingredients" id="list"></div>
+  <button class="big-btn" onclick="showRecipes()">Find Recipes</button>
+  <div id="recipes"></div>
+</div>
+
+<div class="nav"><span>Home</span><span>Recipes</span><span>List</span><span>Profile</span></div>
 
 <script>
   const items = ["Tomato","Potato","Onion","Carrot","Chicken","Egg","Cheese","Pasta","Rice","Bread","Cucumber","Milk","Butter","Garlic","Cabbage","Apple"];
@@ -44,36 +53,30 @@
   search.oninput=()=>show(search.value); show();
 
   const recipes = [
-    {cat:"🌅 Сніданок", name:"Pancakes", emoji:"🥞", time:"20 min", ing:"Egg, Milk, Flour"},
-    {cat:"🌅 Сніданок", name:"Omelette", emoji:"🍳", time:"10 min", ing:"Egg, Cheese, Milk"},
-    {cat:"🌅 Сніданок", name:"Yogurt", emoji:"🍓", time:"5 min", ing:"Yogurt, Apple"},
-    {cat:"☀️ Обід", name:"Pasta al Pomodoro", emoji:"🍝", time:"25 min", ing:"Pasta, Tomato, Garlic"},
-    {cat:"☀️ Обід", name:"Caesar Salad", emoji:"🥗", time:"15 min", ing:"Chicken, Bread, Cheese"},
-    {cat:"☀️ Обід", name:"Riso con Pollo", emoji:"🍗", time:"30 min", ing:"Rice, Chicken, Carrot"},
-    {cat:"☀️ Обід", name:"Panino con Tonno", emoji:"🥪", time:"10 min", ing:"Bread, Tuna, Cucumber"},
-    {cat:"🌙 Вечеря", name:"Pizza", emoji:"🍕", time:"30 min", ing:"Flour, Tomato, Cheese"},
-    {cat:"🌙 Вечеря", name:"Zuppa", emoji:"🍲", time:"35 min", ing:"Potato, Carrot, Onion"},
-    {cat:"🌙 Вечеря", name:"Patate", emoji:"🍟", time:"25 min", ing:"Potato, Butter"},
-    {cat:"🌙 Вечеря", name:"Salmone", emoji:"🐟", time:"20 min", ing:"Salmon, Rice"},
-    {cat:"🌙 Вечеря", name:"Hamburger", emoji:"🍔", time:"20 min", ing:"Bread, Chicken, Cheese"},
+    {cat:"Breakfast", name:"Pancakes", img:"https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400", time:"20 min", ing:"Egg, Milk, Flour"},
+    {cat:"Breakfast", name:"Omelette with Cheese", img:"https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400", time:"10 min", ing:"Egg, Cheese, Milk"},
+    {cat:"Breakfast", name:"Yogurt with Berries", img:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400", time:"5 min", ing:"Yogurt, Apple"},
+    {cat:"Lunch", name:"Pasta with Tomato", img:"https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=400", time:"25 min", ing:"Pasta, Tomato, Garlic"},
+    {cat:"Lunch", name:"Caesar Salad", img:"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400", time:"15 min", ing:"Chicken, Bread, Cheese"},
+    {cat:"Lunch", name:"Rice with Chicken", img:"https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400", time:"30 min", ing:"Rice, Chicken, Carrot"},
+    {cat:"Lunch", name:"Tuna Sandwich", img:"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400", time:"10 min", ing:"Bread, Tuna, Cucumber"},
+    {cat:"Dinner", name:"Pizza", img:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400", time:"30 min", ing:"Flour, Tomato, Cheese"},
+    {cat:"Dinner", name:"Chicken Soup", img:"https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400", time:"35 min", ing:"Chicken, Potato, Carrot"},
+    {cat:"Dinner", name:"Baked Potatoes", img:"https://images.unsplash.com/photo-1585238342024-78d387f4a707?w=400", time:"25 min", ing:"Potato, Butter"},
+    {cat:"Dinner", name:"Salmon", img:"https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400", time:"20 min", ing:"Salmon, Rice"},
+    {cat:"Dinner", name:"Hamburger", img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400", time:"20 min", ing:"Bread, Chicken, Cheese"},
   ];
 
   function showRecipes(){
     const r=document.getElementById("recipes");
-    let lastCat="";
+    let last="";
     r.innerHTML="";
     recipes.forEach(rec=>{
-      if(rec.cat!==lastCat){ lastCat=rec.cat; r.innerHTML+=`<h2>${rec.cat}</h2>`; }
-      r.innerHTML+=`
-        <div class="card">
-          <div class="emoji">${rec.emoji}</div>
-          <h3>${rec.name}</h3>
-          <p class="time">⏰ ${rec.time}</p>
-          <p>${rec.ing}</p>
-          <button class="fav" onclick="this.classList.toggle('active'); this.textContent=this.classList.contains('active')?'❤️':'🤍'">🤍</button>
-        </div>`;
+      if(rec.cat!==last){ last=rec.cat; r.innerHTML+=`<h2>${rec.cat}</h2>`; }
+      r.innerHTML+=`<div class="card"><img src="${rec.img}"><div><h3>${rec.name}</h3><p>${rec.time}</p><p>${rec.ing}</p></div><button class="fav" onclick="this.textContent=this.textContent==='🤍'?'❤️':'🤍'">🤍</button></div>`;
     });
   }
+  showRecipes();
 </script>
 </body>
 </html>
