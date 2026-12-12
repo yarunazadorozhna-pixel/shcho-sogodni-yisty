@@ -4,72 +4,76 @@
 <meta charset="UTF-8">
 <title>What to Eat Today?</title>
 <style>
-  body {
-    font-family: Arial, sans-serif;
-    background: #fff7f0;
-    text-align: center;
-    padding: 20px;
-  }
-  h1 {
-    color: #ff6b00;
-  }
-  input {
-    padding: 10px;
-    width: 280px;
-    border-radius: 20px;
-    border: 1px solid #ffb380;
-  }
-  .ingredients {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 20px;
-  }
-  .ingredient {
-    background: white;
-    border: 2px solid #ffb380;
-    padding: 10px 15px;
-    border-radius: 20px;
-    cursor: pointer;
-  }
-  .ingredient.active {
-    background: #ff6b00;
-    color: white;
-    border-color: #ff6b00;
-  }
+  body { font-family: Arial, sans-serif; background: #fff7f0; text-align: center; padding: 20px; }
+  h1 { color: #ff6b00; }
+  input { padding: 10px; width: 280px; border-radius: 20px; border: 1px solid #ffb380; }
+  .ingredients { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 15px; }
+  .ingredient { background: white; border: 2px solid #ffb380; padding: 10px 15px; border-radius: 20px; cursor: pointer; }
+  .ingredient.active { background: #ff6b00; color: white; }
+  .big-btn { background: #ff6b00; color: white; border: none; padding: 15px 30px; border-radius: 25px; font-size: 18px; cursor: pointer; margin-top: 20px; }
+  .recipes { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px; }
+  .card { background: white; width: 210px; border-radius: 15px; padding-bottom: 10px; border: 1px solid #ffd9c0; }
+  .emoji { font-size: 60px; margin-top: 10px; }
+  .time { color: #888; font-size: 14px; }
+  .fav { background: none; border: none; font-size: 24px; cursor: pointer; }
+  .fav.active { color: red; }
+  h2 { color: #ff6b00; width: 100%; }
 </style>
 </head>
 <body>
 
 <h1>What to Eat Today?</h1>
 <p>Easy ideas with what you have</p>
-<h3>Search for recipes by ingredient</h3>
 <input id="search" placeholder="Search... e.g. tomato">
-
 <h2>Choose ingredients:</h2>
 <div class="ingredients" id="list"></div>
+<button class="big-btn" onclick="showRecipes()">Find Recipes 🍳</button>
+<div class="recipes" id="recipes"></div>
 
 <script>
   const items = ["Tomato","Potato","Onion","Carrot","Chicken","Egg","Cheese","Pasta","Rice","Bread","Cucumber","Milk","Butter","Garlic","Cabbage","Apple"];
-
   const list = document.getElementById("list");
   const search = document.getElementById("search");
-
-  function show(filter = "") {
-    list.innerHTML = "";
-    items.filter(i => i.toLowerCase().includes(filter.toLowerCase())).forEach(name => {
-      const div = document.createElement("div");
-      div.className = "ingredient";
-      div.textContent = name;
-      div.onclick = () => div.classList.toggle("active");
-      list.appendChild(div);
+  function show(filter="") {
+    list.innerHTML="";
+    items.filter(i=>i.toLowerCase().includes(filter.toLowerCase())).forEach(name=>{
+      const d=document.createElement("div"); d.className="ingredient"; d.textContent=name;
+      d.onclick=()=>d.classList.toggle("active"); list.appendChild(d);
     });
   }
+  search.oninput=()=>show(search.value); show();
 
-  search.oninput = () => show(search.value);
-  show();
+  const recipes = [
+    {cat:"🌅 Сніданок", name:"Pancakes", emoji:"🥞", time:"20 min", ing:"Egg, Milk, Flour"},
+    {cat:"🌅 Сніданок", name:"Omelette", emoji:"🍳", time:"10 min", ing:"Egg, Cheese, Milk"},
+    {cat:"🌅 Сніданок", name:"Yogurt", emoji:"🍓", time:"5 min", ing:"Yogurt, Apple"},
+    {cat:"☀️ Обід", name:"Pasta al Pomodoro", emoji:"🍝", time:"25 min", ing:"Pasta, Tomato, Garlic"},
+    {cat:"☀️ Обід", name:"Caesar Salad", emoji:"🥗", time:"15 min", ing:"Chicken, Bread, Cheese"},
+    {cat:"☀️ Обід", name:"Riso con Pollo", emoji:"🍗", time:"30 min", ing:"Rice, Chicken, Carrot"},
+    {cat:"☀️ Обід", name:"Panino con Tonno", emoji:"🥪", time:"10 min", ing:"Bread, Tuna, Cucumber"},
+    {cat:"🌙 Вечеря", name:"Pizza", emoji:"🍕", time:"30 min", ing:"Flour, Tomato, Cheese"},
+    {cat:"🌙 Вечеря", name:"Zuppa", emoji:"🍲", time:"35 min", ing:"Potato, Carrot, Onion"},
+    {cat:"🌙 Вечеря", name:"Patate", emoji:"🍟", time:"25 min", ing:"Potato, Butter"},
+    {cat:"🌙 Вечеря", name:"Salmone", emoji:"🐟", time:"20 min", ing:"Salmon, Rice"},
+    {cat:"🌙 Вечеря", name:"Hamburger", emoji:"🍔", time:"20 min", ing:"Bread, Chicken, Cheese"},
+  ];
+
+  function showRecipes(){
+    const r=document.getElementById("recipes");
+    let lastCat="";
+    r.innerHTML="";
+    recipes.forEach(rec=>{
+      if(rec.cat!==lastCat){ lastCat=rec.cat; r.innerHTML+=`<h2>${rec.cat}</h2>`; }
+      r.innerHTML+=`
+        <div class="card">
+          <div class="emoji">${rec.emoji}</div>
+          <h3>${rec.name}</h3>
+          <p class="time">⏰ ${rec.time}</p>
+          <p>${rec.ing}</p>
+          <button class="fav" onclick="this.classList.toggle('active'); this.textContent=this.classList.contains('active')?'❤️':'🤍'">🤍</button>
+        </div>`;
+    });
+  }
 </script>
-
 </body>
 </html>
