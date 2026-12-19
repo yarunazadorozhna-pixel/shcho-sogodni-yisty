@@ -8,7 +8,8 @@
 body { font-family: Arial, sans-serif; background: #fff7ed; margin: 0; padding: 20px; text-align: center; }
 h1 { font-size: 32px; }
 p { color: #666; }
-.buttons button, .ingredients button { background: white; border: 1px solid #ddd; padding: 10px 20px; margin: 5px; border-radius: 20px; cursor: pointer; }
+input { padding: 10px; width: 250px; border-radius: 20px; border: 1px solid #ddd; margin: 10px; }
+.buttons button, .ingredient { background: white; border: 1px solid #ddd; padding: 10px 20px; margin: 5px; border-radius: 20px; cursor: pointer; }
 .buttons button.active, .ingredient.active { background: #ff8c42; color: white; border-color: #ff8c42; }
 .find-btn { background: #ff8c42; color: white; border: none; padding: 12px 30px; margin-top: 15px; border-radius: 20px; cursor: pointer; font-size: 16px; }
 .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 20px; }
@@ -23,80 +24,69 @@ p { color: #666; }
 <h1>What would you like to eat today?</h1>
 <p>Choose a meal and find a simple recipe.</p>
 
+<input type="text" id="searchInput" placeholder="Search a recipe..." onkeyup="searchRecipe()">
+
 <div class="buttons">
-<button class="active">All</button>
-<button>Breakfast</button>
-<button>Lunch</button>
-<button>Dinner</button>
+<button onclick="filterByMeal('all', this)" class="active">All</button>
+<button onclick="filterByMeal('breakfast', this)">Breakfast</button>
+<button onclick="filterByMeal('lunch', this)">Lunch</button>
+<button onclick="filterByMeal('dinner', this)">Dinner</button>
 </div>
 
 <h2>Choose your ingredients</h2>
 <p>Click on the ingredients you have at home:</p>
 
-<div class="ingredients">
-<button class="ingredient" onclick="this.classList.toggle('active')">Eggs</button>
-<button class="ingredient" onclick="this.classList.toggle('active')">Milk</button>
-<button class="ingredient" onclick="this.classList.toggle('active')">Chicken</button>
-<button class="ingredient" onclick="this.classList.toggle('active')">Tomato</button>
-<button class="ingredient" onclick="this.classList.toggle('active')">Cheese</button>
-<button class="ingredient" onclick="this.classList.toggle('active')">Avocado</button>
+<div>
+<button class="ingredient" onclick="toggleIngredient(this)">Eggs</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Milk</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Chicken</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Tomato</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Cheese</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Avocado</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Potatoes</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Pickles</button>
 </div>
 
 <button class="find-btn" onclick="showRecipes()">Find Recipes</button>
 
 <div class="cards" id="recipes">
 
-<div class="card">
+<div class="card" data-meal="breakfast">
 <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800" alt="Pancakes">
 <h3>Pancakes</h3>
 <p>Fluffy pancakes with honey and berries. Ready in 15 minutes.</p>
 </div>
 
-<div class="card">
+<div class="card" data-meal="breakfast">
 <img src="https://images.unsplash.com/photo-1510693206972-df098062cb71?w=800" alt="Omelette">
 <h3>Omelette</h3>
 <p>Soft omelette with cheese and vegetables. Perfect for breakfast.</p>
 </div>
 
-<div class="card">
+<div class="card" data-meal="breakfast">
 <img src="https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=800" alt="Avocado Toast">
 <h3>Avocado Toast</h3>
 <p>Fresh avocado toast with egg and lemon. Healthy and quick.</p>
 </div>
 
-<div class="card">
+<div class="card" data-meal="lunch">
 <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800" alt="Caesar Salad">
 <h3>Caesar Salad</h3>
 <p>Crunchy salad with chicken, parmesan and Caesar sauce.</p>
 </div>
 
-<div class="card">
+<div class="card" data-meal="lunch">
 <img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800" alt="Tomato Pasta">
 <h3>Tomato Pasta</h3>
 <p>Classic pasta with fresh tomato sauce and basil.</p>
 </div>
 
-<div class="card">
+<div class="card" data-meal="dinner">
 <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800" alt="Chicken Soup">
 <h3>Chicken Soup</h3>
 <p>Warm chicken soup with vegetables. Comfort food for dinner.</p>
 </div>
 
-</div>
-
-<script>
-function showRecipes() {
-  const selected = document.querySelectorAll(".ingredient.active");
-
-  if (selected.length === 0) {
-    alert("Please choose at least 1 ingredient!");
-    return;
-  }
-
-  alert("Great! Showing recipes with your ingredients.");
-  document.getElementById("recipes").scrollIntoView({ behavior: "smooth" });
-}
-</script>
-
-</body>
-</html>
+<div class="card" data-meal="dinner">
+<img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800" alt="Golden Winter Salad">
+<h3>Golden Winter Salad</h3>
