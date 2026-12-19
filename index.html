@@ -1,21 +1,98 @@
-<button onclick="setFilter('Dinner', this)">Dinner</button>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What to Eat Today?</title>
+<style>
+  :root { --main: #ff6b00; --light: #fff7f0; }
+  body { font-family: Arial, sans-serif; margin: 0; background: var(--light); padding-bottom: 90px; }
+  .header { background: var(--main); color: white; padding: 22px 18px 18px; border-radius: 0 0 22px 22px; }
+  .header h1 { margin: 0; font-size: 30px; line-height: 1.1; }
+  .header p { margin: 5px 0 12px; font-weight: bold; }
+  .search { width: 100%; padding: 13px 13px 13px 40px; border-radius: 20px; border: none; box-sizing: border-box; font-size: 16px; background: #fff2e6; }
+  .search-wrap { position: relative; }
+  .search-wrap span { position: absolute; left: 12px; top: 11px; font-size: 18px; }
+  .container { padding: 15px; }
+  h2 { color: #b33a00; margin-bottom: 2px; }
+  .sub { color: #666; font-size: 13px; margin: 0 0 10px; }
+  .ingredients { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; }
+  .ingredient { background: white; border: 1.5px solid #ffb380; padding: 10px 14px; border-radius: 18px; cursor: pointer; text-align: center; min-width: 70px; flex-shrink: 0; }
+  .ingredient .emoji { font-size: 26px; display: block; }
+  .ingredient.active { background: var(--main); color: white; border-color: var(--main); }
+  .rec-head { display: flex; justify-content: space-between; align-items: center; }
+  .rec-head a { color: #b33a00; font-size: 13px; cursor: pointer; }
+  .card { background: white; display: flex; gap: 12px; padding: 12px; border-radius: 15px; margin-top: 12px; align-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .card img { width: 95px; height: 95px; object-fit: cover; border-radius: 12px; }
+  .card h3 { margin: 0; font-size: 17px; }
+  .card p { margin: 4px 0; color: #888; font-size: 13px; }
+  .tag { background: #ffe8d6; color: #b33a00; padding: 3px 8px; border-radius: 12px; font-size: 12px; display: inline-block; }
+  .fav { font-size: 22px; background: none; border: none; cursor: pointer; margin-left: auto; }
+  .big-btn { background: var(--main); color: white; border: none; padding: 14px; width: 100%; border-radius: 25px; font-size: 18px; margin-top: 18px; cursor: pointer; font-weight: bold; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 12px; border-top: 1px solid #eee; z-index: 50; }
+  .nav span { cursor: pointer; text-align: center; font-size: 13px; color: #666; }
+  .nav span.active { color: var(--main); font-weight: bold; }
+  .filter { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .filter button { background: white; border: 1.5px solid #ffb380; padding: 8px 14px; border-radius: 20px; cursor: pointer; }
+  .filter button.active { background: var(--main); color: white; }
+  .settings { background: white; padding: 12px; border-radius: 15px; margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .settings select { padding: 8px; border-radius: 12px; border: 1px solid #ffb380; }
+  .color-dot { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #ddd; cursor: pointer; }
+  #recipePage, #shoppingPage, #profilePage { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--light); padding: 15px; overflow-y: auto; z-index: 100; padding-bottom: 90px; }
+  #recipePage img { width: 100%; height: 250px; object-fit: cover; border-radius: 15px; }
+  #recipePage ul, #shoppingPage ul { background: white; padding: 15px 15px 15px 30px; border-radius: 15px; }
+  .back-btn { background: var(--main); color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>What 🧑‍🍳<br>to Eat Today?</h1>
+  <p>Easy ideas with what you have!</p>
+  <div class="search-wrap"><span>🔍</span><input class="search" id="search" placeholder="What do you have in the fridge? Try tomato..."></div>
+</div>
+
+<div class="container">
+  <h2>Ingredients in your fridge</h2>
+  <p class="sub">Tap to add them</p>
+  <div class="ingredients" id="list"></div>
+
+  <div class="filter">
+    <button onclick="setFilter('all', this)" class="active">All</button>
+    <button onclick="setFilter('Breakfast', this)">Breakfast</button>
+    <button onclick="setFilter('Lunch', this)">Lunch</button>
+    <button onclick="setFilter('Dinner', this)">Dinner</button>
   </div>
 
   <div class="rec-head"><h2>Recommended recipes for you</h2><a onclick="setFilter('all', document.querySelector('.filter button'))">See all ></a></div>
   <div id="recipes"></div>
 
   <button class="big-btn" onclick="openShopping()">☰ Shopping List</button>
+
+  <div class="settings">
+    <span><b>Font:</b></span>
+    <select onchange="changeFont(this.value)">
+      <option value="Arial, sans-serif">Arial</option>
+      <option value="Verdana, sans-serif">Verdana</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="'Comic Sans MS', cursive">Comic Sans</option>
+    </select>
+    <span><b>Color:</b></span>
+    <div class="color-dot" style="background:#ff6b00" onclick="changeColor('#ff6b00', '#fff7f0')" title="Orange"></div>
+    <div class="color-dot" style="background:white" onclick="changeColor('#ff8c42', '#ffffff')" title="White"></div>
+    <div class="color-dot" style="background:#ff9a00" onclick="changeColor('#ff9a00', '#fff7f0')" title="Light Orange"></div>
+  </div>
 </div>
 
 <div class="nav">
-  <span class="active" onclick="window.scrollTo({top:0, behavior:'smooth'})">🏠<br>Home</span>
+  <span class="active" onclick="goHome()">🏠<br>Home</span>
   <span onclick="document.getElementById('recipes').scrollIntoView({behavior:'smooth'})">📖<br>Recipes</span>
   <span onclick="openShopping()">☰<br>List</span>
-  <span onclick="alert('Profile - coming soon!')">👤<br>Profile</span>
+  <span onclick="openProfile()">👤<br>Profile</span>
 </div>
 
 <div id="recipePage">
-  <button onclick="closeRecipe()" style="background:#ff6b00;color:white;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;">← Back</button>
+  <button class="back-btn" onclick="closeRecipe()">← Back</button>
   <h2 id="rpName"></h2>
   <img id="rpImg" src="">
   <p id="rpTime"></p>
@@ -25,9 +102,18 @@
 </div>
 
 <div id="shoppingPage">
-  <button onclick="closeShopping()" style="background:#ff6b00;color:white;border:none;padding:10px 20px;border-radius:20px;cursor:pointer;">← Back</button>
+  <button class="back-btn" onclick="closeShopping()">← Back</button>
   <h2>Shopping List</h2>
   <ul id="shoppingList"><li>No ingredients yet. Tap a recipe and press + Add!</li></ul>
+  <button class="big-btn" onclick="clearShopping()">Clear list</button>
+</div>
+
+<div id="profilePage">
+  <button class="back-btn" onclick="closeProfile()">← Back</button>
+  <h2>Profile</h2>
+  <p>👤 Your profile</p>
+  <p>❤️ Favourite recipes: <span id="favCount">0</span></p>
+  <p>🛒 Shopping list items: <span id="shopCount">0</span></p>
 </div>
 
 <script>
@@ -44,7 +130,7 @@
   let searchText = "";
   let shopping = [];
   let currentRecipe = null;
-
+  let favs = 0;
   const list = document.getElementById("list");
   function showIngredients(){
     list.innerHTML="";
@@ -63,83 +149,21 @@
   }
   showIngredients();
   document.getElementById("search").oninput = function(){ searchText = this.value.toLowerCase(); showRecipes(); };
-
   const recipes = [
-    {cat:"Lunch", name:"Pasta with Tomato", img:"https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400", time:"15 min", ing:"Pasta, Tomato, Garlic", diff:"Easy"},
+    {cat:"Lunch", name:"Pasta with Tomato", img:"https://images.unsplash.
+      com/photo-1621996346565-e3dbc646d9a9?w=400", time:"15 min", ing:"Pasta, Tomato, Garlic", diff:"Easy"},
     {cat:"Dinner", name:"Quick Margherita Pizza", img:"https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400", time:"20 min", ing:"Flour, Tomato, Cheese", diff:"Easy"},
     {cat:"Breakfast", name:"Easy Sweet Pancakes", img:"https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400", time:"12 min", ing:"Egg, Milk, Flour", diff:"Sweet"},
     {cat:"Breakfast", name:"Omelette with Cheese", img:"https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400", time:"10 min", ing:"Egg, Cheese, Milk", diff:"Easy"},
     {cat:"Breakfast", name:"Yogurt with Fruit", img:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400", time:"5 min", ing:"Yogurt, Apple", diff:"Easy"},
     {cat:"Lunch", name:"Caesar Salad", img:"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400", time:"15 min", ing:"Chicken, Bread, Cheese", diff:"Easy"},
     {cat:"Lunch", name:"Rice with Chicken", img:"https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400", time:"30 min", ing:"Rice, Chicken, Carrot", diff:"Easy"},
-    {cat:"Lunch", name:"Chicken Sandwich", img:"https://images.unsplash.
-      <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>What to Eat Today?</title>
-<style>
-  body { font-family: Arial, sans-serif; margin: 0; background: #fff7f0; padding-bottom: 90px; }
-  .header { background: #ff6b00; color: white; padding: 22px 18px 18px; border-radius: 0 0 22px 22px; }
-  .header h1 { margin: 0; font-size: 30px; line-height: 1.1; }
-  .header p { margin: 5px 0 12px; font-weight: bold; }
-  .search { width: 100%; padding: 13px 13px 13px 40px; border-radius: 20px; border: none; box-sizing: border-box; font-size: 16px; background: #fff2e6; }
-  .search-wrap { position: relative; }
-  .search-wrap span { position: absolute; left: 12px; top: 11px; font-size: 18px; }
-  .container { padding: 15px; }
-  h2 { color: #b33a00; margin-bottom: 2px; }
-  .sub { color: #666; font-size: 13px; margin: 0 0 10px; }
-  .ingredients { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px; }
-  .ingredient { background: white; border: 1.5px solid #ffb380; padding: 10px 14px; border-radius: 18px; cursor: pointer; text-align: center; min-width: 70px; flex-shrink: 0; }
-  .ingredient .emoji { font-size: 26px; display: block; }
-  .ingredient.active { background: #ff6b00; color: white; border-color: #ff6b00; }
-  .rec-head { display: flex; justify-content: space-between; align-items: center; }
-  .rec-head a { color: #b33a00; font-size: 13px; cursor: pointer; }
-  .card { background: white; display: flex; gap: 12px; padding: 12px; border-radius: 15px; margin-top: 12px; align-items: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-  .card img { width: 95px; height: 95px; object-fit: cover; border-radius: 12px; }
-  .card h3 { margin: 0; font-size: 17px; }
-  .card p { margin: 4px 0; color: #888; font-size: 13px; }
-  .tag { background: #ffe8d6; color: #b33a00; padding: 3px 8px; border-radius: 12px; font-size: 12px; display: inline-block; }
-  .fav { font-size: 22px; background: none; border: none; cursor: pointer; margin-left: auto; }
-  .big-btn { background: #ff6b00; color: white; border: none; padding: 14px; width: 100%; border-radius: 25px; font-size: 18px; margin-top: 18px; cursor: pointer; font-weight: bold; }
-  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; justify-content: space-around; padding: 12px; border-top: 1px solid #eee; }
-  .nav span { cursor: pointer; text-align: center; font-size: 13px; color: #666; }
-  .nav span.active { color: #ff6b00; font-weight: bold; }
-  .filter { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .filter button { background: white; border: 1.5px solid #ffb380; padding: 8px 14px; border-radius: 20px; cursor: pointer; }
-  .filter button.active { background: #ff6b00; color: white; }
-  #recipePage { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fff7f0; padding: 15px; overflow-y: auto; z-index: 100; }
-  #recipePage img { width: 100%; height: 250px; object-fit: cover; border-radius: 15px; }
-  #recipePage ul { background: white; padding: 15px 15px 15px 30px; border-radius: 15px; }
-  #shoppingPage { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #fff7f0; padding: 15px; overflow-y: auto; z-index: 100; }
-  #shoppingPage ul { background: white; padding: 15px 15px 15px 30px; border-radius: 15px; }
-</style>
-</head>
-<body>
-
-<div class="header">
-  <h1>What 🧑‍🍳<br>to Eat Today?</h1>
-  <p>Easy ideas with what you have!</p>
-  <div class="search-wrap"><span>🔍</span><input class="search" id="search" placeholder="What do you have in the fridge?"></div>
-</div>
-
-<div class="container">
-  <h2>Ingredients in your fridge</h2>
-  <p class="sub">Tap to add them</p>
-  <div class="ingredients" id="list"></div>
-
-  <div class="filter">
-    <button onclick="setFilter('all', this)" class="active">All</button>
-    <button onclick="setFilter('Breakfast', this)">Breakfast</button>
-    <button onclick="setFilter('Lunch', this)">Lunch</button>
-      com/photo-1528735602780-2552fd46c7af?w=400", time:"10 min", ing:"Bread, Chicken, Cucumber", diff:"Easy"},
+    {cat:"Lunch", name:"Chicken Sandwich", img:"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400", time:"10 min", ing:"Bread, Chicken, Cucumber", diff:"Easy"},
     {cat:"Dinner", name:"Chicken Soup", img:"https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400", time:"35 min", ing:"Chicken, Potato, Carrot", diff:"Easy"},
     {cat:"Dinner", name:"Baked Potatoes", img:"https://images.unsplash.com/photo-1585238342024-78d387f4a707?w=400", time:"25 min", ing:"Potato, Butter", diff:"Easy"},
     {cat:"Dinner", name:"Salmon", img:"https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400", time:"20 min", ing:"Salmon, Rice", diff:"Easy"},
     {cat:"Dinner", name:"Hamburger", img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400", time:"20 min", ing:"Bread, Chicken, Cheese", diff:"Easy"},
   ];
-
   function setFilter(cat, btn){
     currentFilter = cat;
     document.querySelectorAll(".filter button").forEach(b=>b.classList.remove("active"));
@@ -150,25 +174,35 @@
     const r=document.getElementById("recipes"); r.innerHTML="";
     let filtered = recipes.filter(rec=>{
       if(currentFilter!=="all" && rec.cat!==currentFilter) return false;
-      if(searchText!=="" && !rec.name.toLowerCase().includes(searchText)) return false;
+      if(searchText!==""){
+        const hay = (rec.name + " " + rec.ing + " " + rec.cat).toLowerCase();
+        if(!hay.includes(searchText)) return false;
+      }
       if(selected.length>0){
         return selected.some(s => rec.ing.toLowerCase().includes(s.toLowerCase()));
       }
       return true;
     });
-    if(filtered.length===0){ r.innerHTML="<p>No recipes found. Try another ingredient!</p>"; return; }
+    if(filtered.length===0){ r.innerHTML="<p>No recipes found. Try tomato or another ingredient!</p>"; return; }
     filtered.forEach(rec=>{
       const count = rec.ing.split(",").length;
-      r.innerHTML+=`<div class="card" onclick="openRecipe('${rec.name}')"><img src="${rec.img}"><div><h3>${rec.name}</h3><p>🕐 ${rec.time}</p><span class="tag">🟠 ${rec.diff} • ${count} ingredients</span></div><button class="fav" onclick="event.stopPropagation(); this.textContent=this.textContent==='🤍'?'❤️':'🤍'">🤍</button></div>`;
+      r.innerHTML+=`<div class="card" onclick="openRecipe('${rec.name}')"><img src="${rec.img}"><div><h3>${rec.name}</h3><p>🕐 ${rec.time}</p><span class="tag">🟠 ${rec.diff} • ${count} ingredients</span></div><button class="fav" onclick="toggleFav(this, event)">🤍</button></div>`;
     });
+  }
+  function toggleFav(btn, event){
+    event.stopPropagation();
+    if(btn.textContent==="🤍"){ btn.textContent="❤️"; favs++; }
+    else { btn.textContent="🤍"; favs--; }
+    document.getElementById("favCount").textContent = favs;
   }
   function openRecipe(name){
     const rec = recipes.find(x=>x.name===name); currentRecipe = rec;
     document.getElementById("recipePage").style.display="block";
     document.getElementById("rpName").textContent = rec.name;
     document.getElementById("rpImg").src = rec.img;
-    document.getElementById("rpTime").textContent = "🕐 Time: " + rec.time + " • " + rec.diff;
+    document.getElementById("rpTime").textContent = "🕐 Time: " + rec.time + " • " + rec.diff + " • Category: " + rec.cat;
     document.getElementById("rpIng").innerHTML = rec.ing.split(",").map(i=>"<li>"+i.trim()+"</li>").join("");
+    window.scrollTo(0,0);
   }
   function closeRecipe(){ document.getElementById("recipePage").style.display="none"; }
   function openShopping(){
@@ -176,13 +210,28 @@
     const ul=document.getElementById("shoppingList");
     if(shopping.length===0) ul.innerHTML="<li>No ingredients yet. Tap a recipe and press + Add!</li>";
     else ul.innerHTML = shopping.map(i=>"<li>"+i+"</li>").join("");
+    document.getElementById("shopCount").textContent = shopping.length;
   }
   function closeShopping(){ document.getElementById("shoppingPage").style.display="none"; }
+  function clearShopping(){ shopping=[]; openShopping(); }
   function addToShopping(){
     if(currentRecipe){
       currentRecipe.ing.split(",").forEach(i=>{ const t=i.trim(); if(!shopping.includes(t)) shopping.push(t); });
       alert("Added to shopping list!");
+      document.getElementById("shopCount").textContent = shopping.length;
     }
+  }
+  function goHome(){ window.scrollTo({top:0, behavior:'smooth'}); }
+  function openProfile(){
+    document.getElementById("profilePage").style.display="block";
+    document.getElementById("shopCount").textContent = shopping.length;
+    document.getElementById("favCount").textContent = favs;
+  }
+  function closeProfile(){ document.getElementById("profilePage").style.display="none"; }
+  function changeFont(font){ document.body.style.fontFamily = font; }
+  function changeColor(main, light){
+    document.documentElement.style.setProperty('--main', main);
+    document.documentElement.style.setProperty('--light', light);
   }
   showRecipes();
 </script>
