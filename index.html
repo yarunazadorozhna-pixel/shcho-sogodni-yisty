@@ -1,63 +1,68 @@
-<p>Soft omelette with cheese and vegetables.</p>
-<p><b>Time: 10 minutes</b></p>
+[19/12/2026 16:52] Yaryna Zadorozhna: <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What to eat today?</title>
+<style>
+body { font-family: Arial, sans-serif; background: #fff7ed; margin: 0; padding: 20px; text-align: center; }
+h1 { font-size: 32px; }
+p { color: #666; }
+input { padding: 10px; width: 250px; border-radius: 20px; border: 1px solid #ddd; margin: 10px; }
+.buttons button, .ingredient { background: white; border: 1px solid #ddd; padding: 10px 20px; margin: 5px; border-radius: 20px; cursor: pointer; }
+.buttons button.active, .ingredient.active { background: #ff8c42; color: white; border-color: #ff8c42; }
+.find-btn { background: #ff8c42; color: white; border: none; padding: 12px 30px; margin-top: 15px; border-radius: 20px; cursor: pointer; font-size: 16px; }
+.cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 20px; }
+.card { background: white; width: 280px; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: left; cursor: pointer; }
+.card img { width: 100%; height: 180px; object-fit: cover; }
+.card h3 { margin: 10px 15px 0; }
+.card p { margin: 5px 15px 15px; font-size: 14px; }
+#recipePage { display: none; background: white; max-width: 600px; margin: 30px auto; padding: 20px; border-radius: 15px; text-align: left; }
+#recipePage img { width: 100%; height: 300px; object-fit: cover; border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<h1>What would you like to eat today?</h1>
+<p>Choose a meal and find a simple recipe.</p>
+
+<input type="text" id="searchInput" placeholder="Search a recipe..." onkeyup="searchRecipe()">
+
+<div class="buttons">
+<button onclick="filterByMeal('all', this)" class="active">All</button>
+<button onclick="filterByMeal('breakfast', this)">Breakfast</button>
+<button onclick="filterByMeal('lunch', this)">Lunch</button>
+<button onclick="filterByMeal('dinner', this)">Dinner</button>
 </div>
 
-<div class="card" data-meal="breakfast" onclick="openRecipe('Avocado Toast','https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=800','5 minutes','Bread, Avocado, Eggs, Tomato')">
-<img src="https://images.unsplash.com/photo-1541519227354-08fa5d50c44d?w=800" alt="Avocado Toast">
-<h3>Avocado Toast</h3>
-<p>Fresh avocado toast with egg and lemon.</p>
-<p><b>Time: 5 minutes</b></p>
+<h2>Choose your ingredients</h2>
+<div>
+<button class="ingredient" onclick="toggleIngredient(this)">Eggs</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Milk</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Chicken</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Tomato</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Cheese</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Avocado</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Potatoes</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Pickles</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Carrots</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Flour</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Honey</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Berries</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Bread</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Lettuce</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Pasta</button>
+<button class="ingredient" onclick="toggleIngredient(this)">Peas</button>
 </div>
 
-<div class="card" data-meal="lunch" onclick="openRecipe('Caesar Salad','https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800','15 minutes','Chicken, Lettuce, Cheese, Bread')">
-<img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800" alt="Caesar Salad">
-<h3>Caesar Salad</h3>
-<p>Crunchy salad with chicken and parmesan.</p>
-<p><b>Time: 15 minutes</b></p>
-</div>
+<button class="find-btn" onclick="showRecipes()">Find Recipes</button>
 
-<div class="card" data-meal="lunch" onclick="openRecipe('Tomato Pasta','https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800','20 minutes','Pasta, Tomato, Cheese')">
-<img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=800" alt="Tomato Pasta">
-<h3>Tomato Pasta</h3>
-<p>Classic pasta with fresh tomato sauce.</p>
-<p><b>Time: 20 minutes</b></p>
-</div>
+<div class="cards" id="recipes">
 
-<div class="card" data-meal="lunch" onclick="openRecipe('Chicken Soup','https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800','30 minutes','Chicken, Potatoes, Carrots, Peas')">
-<img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=800" alt="Chicken Soup">
-<h3>Chicken Soup</h3>
-<p>Warm chicken soup with vegetables.</p>
-<p><b>Time: 30 minutes</b></p>
-</div>
+<div class="card" data-meal="breakfast" onclick="openRecipe('Pancakes','https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800','15 minutes','Flour, Milk, Eggs, Honey, Berries')"><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=800"><h3>Pancakes</h3><p>Fluffy pancakes with honey and berries.</p><p><b>Time: 15 minutes</b></p></div>
 
-<div class="card" data-meal="dinner" onclick="openRecipe('Golden Winter Salad','https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800','25 minutes','Chicken, Potatoes, Carrots, Eggs, Pickles')">
-<img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800" alt="Golden Winter Salad">
-<h3>Golden Winter Salad</h3>
-<p>Creamy winter salad with chicken and pickles.</p>
-<p><b>Time: 25 minutes</b></p>
-</div>
-
-<div class="card" data-meal="dinner" onclick="openRecipe('Cheese Omelette with Salad','https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800','12 minutes','Eggs, Cheese, Lettuce, Tomato')">
-<img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800" alt="Cheese Omelette with Salad">
-<h3>Cheese Omelette with Salad</h3>
-<p>Light dinner with omelette and fresh salad.</p>
-<p><b>Time: 12 minutes</b></p>
-</div>
-
-</div>
-
-<div id="recipePage">
-<img id="recipeImg" src="">
-<h2 id="recipeTitle"></h2>
-<p id="recipeTime"></p>
-<p><b>Ingredients:</b> <span id="recipeIngredients"></span></p>
-<button onclick="closeRecipe()">Close recipe</button>
-</div>
-
-<script>
-function toggleIngredient(button) { button.classList.toggle("active"); }
-function filterByMeal(meal, clickedButton) {
-  document.querySelectorAll(".buttons button").forEach(function(btn){ btn.classList.remove("active"); });
+<div class="card" data-meal="breakfast" onclick="openRecipe('Omelette','https://images.unsplash.com/photo-1510693206972-df098062cb71?w=800','10 minutes','Eggs, Cheese, Tomato')"><img src="https://images.unsplash.com/photo-1510693206972-df098062cb71?w=800"><h3>Omelette</h3><p>Soft omelette with cheese and vegetables.</p><p><b>Time: 10 minutes</b></p></div>
+[19/12/2026 16:52] Yaryna Zadorozhna: buttons button").forEach(function(btn){ btn.classList.remove("active"); });
   clickedButton.classList.add("active");
   document.querySelectorAll(".card").forEach(function(card){
     if (meal === "all" || card.getAttribute("data-meal") === meal) { card.style.display = "block"; } else { card.style.display = "none"; }
@@ -80,8 +85,7 @@ function openRecipe(name, img, time, ingredients) {
   document.getElementById("recipePage").style.display = "block";
   document.getElementById("recipeTitle").textContent = name;
   document.getElementById("recipeImg").src = img;
-  document.
-    getElementById("recipeTime").textContent = "Time: " + time;
+  document.getElementById("recipeTime").textContent = "Time: " + time;
   document.getElementById("recipeIngredients").textContent = ingredients;
   document.getElementById("recipePage").scrollIntoView({ behavior: "smooth" });
 }
